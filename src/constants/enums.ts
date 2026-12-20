@@ -1,0 +1,177 @@
+export enum AccountType {
+  SUPER_ADMIN = 'SUPER_ADMIN',
+  OWNER = 'OWNER',
+  EMPLOYEE = 'EMPLOYEE',
+}
+
+export enum AccessLevel {
+  BASIC = 'BASIC',
+  STAKEHOLDER = 'STAKEHOLDER',
+}
+
+export enum UserStatus {
+  INVITED = 'INVITED',
+  ACTIVE = 'ACTIVE',
+  DISABLED = 'DISABLED',
+}
+
+export enum CompanyStatus {
+  ACTIVE = 'ACTIVE',
+  SUSPENDED = 'SUSPENDED',
+}
+
+export enum ProjectStatus {
+  ACTIVE = 'ACTIVE',
+  ARCHIVED = 'ARCHIVED',
+}
+
+export enum ProcessTemplate {
+  SCRUM = 'SCRUM',
+  KANBAN = 'KANBAN',
+  AGILE = 'AGILE',
+}
+
+export enum ProjectMethodology {
+  SCRUM = 'SCRUM',
+  KANBAN = 'KANBAN',
+  SIMPLE = 'SIMPLE',
+  HYBRID = 'HYBRID',
+}
+
+export enum ProjectVisibility {
+  PRIVATE = 'PRIVATE',
+  PUBLIC = 'PUBLIC',
+}
+
+export enum PasswordResetStatus {
+  PENDING = 'PENDING',
+  RESOLVED = 'RESOLVED',
+  REJECTED = 'REJECTED',
+}
+
+export enum PermissionState {
+  ALLOW = 'ALLOW',
+  DENY = 'DENY',
+  NOT_SET = 'NOT_SET',
+}
+
+export enum WorkItemType {
+  EPIC = 'EPIC',
+  USER_STORY = 'USER_STORY',
+  ISSUE = 'ISSUE',
+  TASK = 'TASK',
+  BUG = 'BUG',
+}
+
+export enum WorkItemState {
+  NEW = 'NEW',
+  TO_DO = 'TO_DO',
+  ACTIVE = 'ACTIVE',
+  RESOLVED = 'RESOLVED',
+  CLOSED = 'CLOSED',
+}
+
+export enum BacklogStatus {
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
+}
+
+export enum SprintStatus {
+  PLANNED = 'PLANNED',
+  ACTIVE = 'ACTIVE',
+  COMPLETED = 'COMPLETED',
+}
+
+export enum WorkItemLinkType {
+  PARENT = 'PARENT',
+  CHILD = 'CHILD',
+  RELATED = 'RELATED',
+  BLOCKS = 'BLOCKS',
+}
+
+export enum AutoAssignMode {
+  OFF = 'OFF',
+  SUGGEST = 'SUGGEST',
+  AUTO = 'AUTO',
+}
+
+export enum CapacityType {
+  TASK_COUNT = 'TASK_COUNT',
+  SPRINT_HOURS = 'SPRINT_HOURS',
+}
+
+export enum AutoAssignLogStatus {
+  ASSIGNED = 'ASSIGNED',
+  SUGGESTED = 'SUGGESTED',
+  ACCEPTED = 'ACCEPTED',
+  REJECTED = 'REJECTED',
+}
+
+export enum AuditSeverity {
+  INFO = 'INFO',
+  WARNING = 'WARNING',
+  CRITICAL = 'CRITICAL',
+}
+
+export enum GitProvider {
+  GITHUB = 'GITHUB',
+  GITLAB = 'GITLAB',
+  BITBUCKET = 'BITBUCKET',
+  AZURE_REPOS = 'AZURE_REPOS',
+  GENERIC = 'GENERIC',
+}
+
+export enum GitLinkType {
+  BRANCH = 'BRANCH',
+  COMMIT = 'COMMIT',
+  PULL_REQUEST = 'PULL_REQUEST',
+}
+
+export enum GitPrStatus {
+  OPEN = 'OPEN',
+  MERGED = 'MERGED',
+  CLOSED = 'CLOSED',
+}
+
+export enum GitPrReviewState {
+  PENDING = 'PENDING',
+  APPROVED = 'APPROVED',
+  CHANGES_REQUESTED = 'CHANGES_REQUESTED',
+}
+
+export enum GitPrCheckState {
+  PENDING = 'PENDING',
+  SUCCEEDED = 'SUCCEEDED',
+  FAILED = 'FAILED',
+}
+
+export enum NotificationType {
+  WORK_ITEM_ASSIGNED = 'WORK_ITEM_ASSIGNED',
+  DEPENDENCY_UNBLOCKED = 'DEPENDENCY_UNBLOCKED',
+  AUTO_ASSIGNED = 'AUTO_ASSIGNED',
+  AUTO_ASSIGN_SUGGESTED = 'AUTO_ASSIGN_SUGGESTED',
+  MENTION = 'MENTION',
+  WAITING_CLIENT_CHANGED = 'WAITING_CLIENT_CHANGED',
+  SPRINT_RISK_ALERT = 'SPRINT_RISK_ALERT',
+  AUTOPILOT_REBALANCED = 'AUTOPILOT_REBALANCED',
+  PULL_REQUEST_UPDATED = 'PULL_REQUEST_UPDATED',
+  EMPLOYEE_REQUEST_CREATED = 'EMPLOYEE_REQUEST_CREATED',
+  EMPLOYEE_REQUEST_REVIEWED = 'EMPLOYEE_REQUEST_REVIEWED',
+  BLOCKER_NUDGE = 'BLOCKER_NUDGE',
+  ADHOC_ACTIVITY_REPORTED = 'ADHOC_ACTIVITY_REPORTED',
+  ADHOC_ACTIVITY_REVIEWED = 'ADHOC_ACTIVITY_REVIEWED',
+  OVERTIME_ASSIGNED = 'OVERTIME_ASSIGNED',
+  OVERTIME_RESPONSE = 'OVERTIME_RESPONSE',
+}
+
+export enum WorkItemBlockerReason {
+  NONE = 'NONE',
+  INTERNAL_DEPENDENCY = 'INTERNAL_DEPENDENCY',
+  WAITING_CLIENT = 'WAITING_CLIENT',
+}
+
+export enum SprintRiskLevel {
+  ON_TRACK = 'ON_TRACK',
+  AT_RISK = 'AT_RISK',
+  CRITICAL = 'CRITICAL',
+}

@@ -1,0 +1,43 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['var(--font-sans)'],
+        display: ['var(--font-sans)'],
+        mono: ['var(--font-mono)'],
+      },
+      colors: {
+        canvas: 'rgb(var(--bg-canvas) / <alpha-value>)',
+        surface: 'rgb(var(--bg-surface) / <alpha-value>)',
+        card: 'rgb(var(--bg-card) / <alpha-value>)',
+        'surface-subtle': 'rgb(var(--bg-surface-subtle) / <alpha-value>)',
+        inset: 'rgb(var(--bg-inset) / <alpha-value>)',
+        'border-default': 'rgb(var(--border-default) / <alpha-value>)',
+        'border-subtle': 'rgb(var(--border-subtle) / <alpha-value>)',
+        primary: 'rgb(var(--text-primary) / <alpha-value>)',
+        secondary: 'rgb(var(--text-secondary) / <alpha-value>)',
+        muted: 'rgb(var(--text-muted) / <alpha-value>)',
+        accent: 'rgb(var(--accent) / <alpha-value>)',
+        'accent-hover': 'rgb(var(--accent-hover) / <alpha-value>)',
+        'accent-subtle': 'var(--accent-subtle)',
+        'accent-fg': 'rgb(var(--accent-fg) / <alpha-value>)',
+        success: 'rgb(var(--success) / <alpha-value>)',
+        'success-subtle': 'var(--success-subtle)',
+        warning: 'rgb(var(--warning) / <alpha-value>)',
+        'warning-subtle': 'var(--warning-subtle)',
+        danger: 'rgb(var(--danger) / <alpha-value>)',
+        'danger-subtle': 'var(--danger-subtle)',
+        'wi-pbi': 'rgb(var(--wi-pbi) / <alpha-value>)',
+        'wi-task': 'rgb(var(--wi-task) / <alpha-value>)',
+        'wi-bug': 'rgb(var(--wi-bug) / <alpha-value>)',
+        'wi-epic': 'rgb(var(--wi-epic) / <alpha-value>)',
+        'wi-issue': 'rgb(var(--wi-issue) / <alpha-value>)',
+        'chart-grid': 'rgb(var(--chart-grid) / <alpha-value>)',
+        'chart-text': 'rgb(var(--chart-text) / <alpha-value>)',
+      },
+    },
+  },
+  plugins: [],
+};

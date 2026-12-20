@@ -1,0 +1,149 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --bg-canvas: 246 248 250;
+  --bg-surface: 255 255 255;
+  --bg-card: 255 255 255;
+  --bg-surface-subtle: 240 243 246;
+  --bg-inset: 234 236 239;
+  --border-default: 208 215 222;
+  --border-subtle: 225 230 236;
+  --text-primary: 31 35 40;
+  --text-secondary: 89 99 110;
+  --text-muted: 123 132 142;
+  --accent: 9 105 218;
+  --accent-hover: 7 87 186;
+  --accent-deep: 5 80 174;
+  --accent-subtle: rgb(var(--accent) / 0.08);
+  --accent-fg: 255 255 255;
+  --success: 26 127 55;
+  --success-subtle: rgb(var(--success) / 0.1);
+  --warning: 154 103 0;
+  --warning-subtle: rgb(var(--warning) / 0.1);
+  --danger: 207 34 46;
+  --danger-subtle: rgb(var(--danger) / 0.1);
+  --wi-pbi: 0 120 212;
+  --wi-task: 242 203 29;
+  --wi-bug: 204 41 61;
+  --wi-epic: 255 123 0;
+  --wi-issue: 51 153 71;
+  --chart-grid: 225 230 236;
+  --chart-text: 89 99 110;
+  font-family: var(--font-sans);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-canvas: 32 31 30;
+  --bg-surface: 37 36 35;
+  --bg-card: 50 49 48;
+  --bg-surface-subtle: 41 40 39;
+  --bg-inset: 27 26 25;
+  --border-default: 59 58 57;
+  --border-subtle: 46 45 44;
+  --text-primary: 243 242 241;
+  --text-secondary: 200 198 196;
+  --text-muted: 161 159 157;
+  --accent: 0 120 212;
+  --accent-hover: 16 110 190;
+  --accent-deep: 0 90 158;
+  --accent-subtle: rgb(var(--accent) / 0.16);
+  --accent-fg: 255 255 255;
+  --success: 16 124 16;
+  --success-subtle: rgb(var(--success) / 0.18);
+  --warning: 255 185 0;
+  --warning-subtle: rgb(var(--warning) / 0.14);
+  --danger: 209 52 56;
+  --danger-subtle: rgb(var(--danger) / 0.18);
+  --wi-pbi: 0 156 204;
+  --wi-task: 242 203 29;
+  --wi-bug: 204 41 61;
+  --wi-epic: 255 123 0;
+  --wi-issue: 51 153 71;
+  --chart-grid: 46 45 44;
+  --chart-text: 200 198 196;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-width: 320px;
+    background-color: rgb(var(--bg-canvas));
+    color: rgb(var(--text-primary));
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  table th {
+    letter-spacing: 0.04em;
+  }
+
+  code,
+  pre,
+  kbd,
+  samp,
+  .font-mono {
+    font-family: var(--font-mono);
+    font-feature-settings: "calt" 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--border-default));
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--text-muted));
+  }
+}
+
+.bg-auth-grid {
+  background-image:
+    linear-gradient(to right, rgb(var(--border-default) / 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--border-default) / 0.18) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.bg-accent-radial {
+  background: radial-gradient(circle at 50% 0%, rgb(var(--accent) / 0.08), transparent 55%);
+}
