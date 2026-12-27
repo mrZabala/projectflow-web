@@ -7,6 +7,7 @@ const ADMIN_LOGIN_PATH = import.meta.env.VITE_ADMIN_LOGIN_PATH || '/admin/login'
 export const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
+  timeout: 30_000,
 });
 
 api.interceptors.request.use((config) => {
@@ -95,6 +96,15 @@ api.interceptors.response.use(
       } finally {
         isRefreshing = false;
       }
+    }
+
+    if (!error.response) {
+      toast.error(
+        error.code === 'ECONNABORTED'
+          ? 'La solicitud tardó demasiado. Verifica tu conexión.'
+          : 'No se pudo conectar con el servidor. Verifica tu conexión.'
+      );
+      return Promise.reject(error);
     }
 
     const message = error.response?.data?.message || 'Ocurrió un error inesperado';

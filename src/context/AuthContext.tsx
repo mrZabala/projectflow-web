@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../api/client';
 import { AccessLevel, AccountType } from '../constants/enums';
 
@@ -29,6 +30,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -70,6 +72,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   async function logout() {
     await api.post('/api/auth/logout').catch(() => {});
     localStorage.removeItem('pf_access_token');
+    localStorage.removeItem('pf_active_company_id');
+    queryClient.clear();
     setUser(null);
   }
 

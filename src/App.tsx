@@ -12,6 +12,7 @@ import { ChangePasswordPage } from './pages/auth/ChangePasswordPage';
 import { BackofficeLayout } from './components/layout/BackofficeLayout';
 import { ManagerLayout } from './features/manager/components/ManagerLayout';
 import { ProjectLayout } from './features/manager/components/ProjectLayout';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 const OwnersPage = lazy(() =>
   import('./features/backoffice/pages/OwnersPage').then((m) => ({ default: m.OwnersPage }))
@@ -304,8 +305,10 @@ function AppContent() {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <AppContent />
-    </ThemeProvider>
+    <ErrorBoundary>
+      <ThemeProvider>
+        <AppContent />
+      </ThemeProvider>
+    </ErrorBoundary>
   );
 }

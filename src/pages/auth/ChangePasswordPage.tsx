@@ -11,6 +11,7 @@ export function ChangePasswordPage() {
   const { user, loading, refreshUser, logout } = useAuth();
   const navigate = useNavigate();
 
+  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showNew, setShowNew] = useState(false);
@@ -26,17 +27,15 @@ export function ChangePasswordPage() {
   }
 
   if (!user) return <Navigate to="/login" replace />;
-  if (!user.must_change_password) {
-    return (
-      <Navigate
-        to={user.account_type === AccountType.SUPER_ADMIN ? '/backoffice/owners' : '/manager/projects'}
-        replace
-      />
-    );
-  }
+
+  const isForced = Boolean(user.must_change_password);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!isForced && !currentPassword) {
+      toast.error('Ingresa tu contraseña actual.');
+      return;
+    }
     if (newPassword.length < 8) {
       toast.error('La contraseña debe tener al menos 8 caracteres.');
       return;
@@ -48,7 +47,10 @@ export function ChangePasswordPage() {
 
     setSubmitting(true);
     try {
-      await api.post('/api/auth/change-password', { new_password: newPassword });
+      await api.post('/api/auth/change-password', {
+        ...(isForced ? {} : { current_password: currentPassword }),
+        new_password: newPassword,
+      });
       await refreshUser();
       toast.success('Contraseña actualizada correctamente.');
       navigate(
@@ -89,6 +91,23 @@ export function ChangePasswordPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {!isForced && (
+            <div className="space-y-1.5">
+              <label className="block text-xs font-medium text-secondary">Contraseña actual</label>
+              <div className="flex h-10 items-center gap-2 rounded-lg border border-border-default bg-canvas px-3 focus-within:border-accent transition">
+                <Lock className="h-4 w-4 text-muted shrink-0" />
+                <input
+                  type="password"
+                  required
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="Tu contraseña actual"
+                  className="w-full bg-transparent text-sm text-primary placeholder:text-muted focus:outline-none"
+                />
+              </div>
+            </div>
+          )}
+
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-secondary">Nueva contraseña</label>
             <div className="flex h-10 items-center gap-2 rounded-lg border border-border-default bg-canvas px-3 focus-within:border-accent transition">
