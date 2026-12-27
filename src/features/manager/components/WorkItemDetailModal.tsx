@@ -37,6 +37,7 @@ import { useProjectPermissions } from '../../../context/ProjectPermissionsContex
 import { getProcessTemplateConfig, getWorkItemTypeLabel } from '../config/processTemplates';
 import { CreateDependencyModal } from './CreateDependencyModal';
 import { WorkItemModal } from './WorkItemModal';
+import { WorkItemProductivityPanel } from './WorkItemProductivityPanel';
 import {
   AreaPathItem,
   BacklogItem,
@@ -898,6 +899,14 @@ export function WorkItemDetailModal({
 
               {/* Right: Despliegue, Desarrollo & Trabajo relacionado */}
               <div className="p-6 space-y-6">
+                {itemId && (
+                  <WorkItemProductivityPanel
+                    companyId={companyId}
+                    projectId={projectId}
+                    itemId={itemId}
+                    canEdit={canEdit}
+                  />
+                )}
                 {(canEdit || detail.assigned_to === user?.id) && (
                   <div>
                     <h3 className="mb-2.5 flex items-center gap-1.5 text-sm font-semibold text-primary">

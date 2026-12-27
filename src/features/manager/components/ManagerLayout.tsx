@@ -12,6 +12,9 @@ import {
   ChevronsRight,
   ClipboardList,
   CalendarDays,
+  CalendarRange,
+  Clock,
+  DollarSign,
   Folder,
   FolderTree,
   GitBranch,
@@ -504,6 +507,8 @@ export function ManagerLayout() {
         { label: 'Pull Requests', icon: GitPullRequest, to: `/manager/projects/${currentProjectId}/pull-requests` },
         { label: 'Automatizaciones', icon: Workflow, to: `/manager/projects/${currentProjectId}/automations` },
         { label: 'Reportes', icon: BarChart3, to: `/manager/projects/${currentProjectId}/reports` },
+        { label: 'Roadmap / Gantt', icon: CalendarRange, to: `/manager/projects/${currentProjectId}/roadmap` },
+        { label: 'Presupuesto', icon: DollarSign, to: `/manager/projects/${currentProjectId}/budget` },
         { label: 'Rendimiento', icon: BarChart3, to: `/manager/projects/${currentProjectId}/performance` },
         {
           label: 'Autopilot',
@@ -857,6 +862,22 @@ export function ManagerLayout() {
           >
             <Timer className={`h-4 w-4 shrink-0 ${isOvertimeRoute ? 'text-accent' : 'text-muted'}`} />
             {!isCollapsed && <span className="truncate">Horas Extras</span>}
+          </Link>
+
+          <Link
+            to="/manager/timesheet"
+            title="Timesheet / Horas"
+            onClick={() => setMobileOpen(false)}
+            className={`flex items-center rounded-lg text-[13px] transition ${
+              isCollapsed ? 'h-9 w-9 justify-center' : 'w-full gap-2.5 px-3 py-2'
+            } ${
+              location.pathname === '/manager/timesheet'
+                ? 'bg-surface-subtle text-primary font-medium border border-border-default'
+                : 'text-secondary hover:bg-surface hover:text-primary border border-transparent'
+            }`}
+          >
+            <Clock className={`h-4 w-4 shrink-0 ${location.pathname === '/manager/timesheet' ? 'text-accent' : 'text-muted'}`} />
+            {!isCollapsed && <span className="truncate">Timesheet</span>}
           </Link>
 
           {/* Auto-Asignación por Capacidad */}

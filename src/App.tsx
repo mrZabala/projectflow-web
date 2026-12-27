@@ -168,6 +168,15 @@ const AutopilotPage = lazy(() =>
 const ClientPulsePage = lazy(() =>
   import('./features/manager/pages/project/ClientPulsePage').then((m) => ({ default: m.ClientPulsePage }))
 );
+const TimesheetPage = lazy(() =>
+  import('./features/manager/pages/TimesheetPage').then((m) => ({ default: m.TimesheetPage }))
+);
+const RoadmapPage = lazy(() =>
+  import('./features/manager/pages/project/RoadmapPage').then((m) => ({ default: m.RoadmapPage }))
+);
+const BudgetPage = lazy(() =>
+  import('./features/manager/pages/project/BudgetPage').then((m) => ({ default: m.BudgetPage }))
+);
 
 function RouteFallback() {
   return (
@@ -264,6 +273,7 @@ function AppContent() {
                 <Route path="adhoc-activities" element={<AdhocActivitiesPage />} />
                 <Route path="supervisor-inbox" element={<SupervisorInboxPage />} />
                 <Route path="overtime" element={<OvertimePage />} />
+                <Route path="timesheet" element={<TimesheetPage />} />
                 <Route path="employees" element={<EmployeesPage />} />
                 <Route path="auto-assign" element={<AutoAssignSettingsPage />} />
                 <Route path="settings" element={<OrganizationSettingsPage />} />
@@ -282,6 +292,8 @@ function AppContent() {
                   <Route path="pull-requests/:prId" element={<PullRequestReviewPage />} />
                   <Route path="automations" element={<AutomationsPage />} />
                   <Route path="reports" element={<ReportsPage />} />
+                  <Route path="roadmap" element={<RoadmapPage />} />
+                  <Route path="budget" element={<BudgetPage />} />
                   <Route path="performance" element={<PerformancePage />} />
                   <Route path="autopilot" element={<AutopilotPage />} />
                   <Route path="audit" element={<ProjectAuditPage />} />

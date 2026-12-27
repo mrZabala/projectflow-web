@@ -57,6 +57,37 @@ export function OrganizationSettingsPage() {
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const [connectionsError, setConnectionsError] = useState(false);
   const [archivedProjectsError, setArchivedProjectsError] = useState(false);
+  const [slackWebhook, setSlackWebhook] = useState('');
+  const [teamsWebhook, setTeamsWebhook] = useState('');
+  const [smtpEnabled, setSmtpEnabled] = useState(false);
+  const [savingChannels, setSavingChannels] = useState(false);
+
+  useEffect(() => {
+    if (!activeCompany) return;
+    api
+      .get(`/api/companies/${activeCompany.id}/notifications/channels`)
+      .then(({ data }) => {
+        setSlackWebhook(data.data?.slack_webhook_url || '');
+        setTeamsWebhook(data.data?.teams_webhook_url || '');
+        setSmtpEnabled(Boolean(data.data?.smtp_enabled));
+      })
+      .catch(() => undefined);
+  }, [activeCompany]);
+
+  const handleSaveChannels = async () => {
+    if (!activeCompany) return;
+    setSavingChannels(true);
+    try {
+      await api.put(`/api/companies/${activeCompany.id}/notifications/channels`, {
+        slack_webhook_url: slackWebhook.trim() || null,
+        teams_webhook_url: teamsWebhook.trim() || null,
+        smtp_enabled: smtpEnabled,
+      });
+      toast.success('Canales de notificación guardados.');
+    } finally {
+      setSavingChannels(false);
+    }
+  };
 
   const loadConnections = useCallback(async () => {
     if (!activeCompany) return;
@@ -329,6 +360,59 @@ export function OrganizationSettingsPage() {
               <Pagination meta={meta} onPageChange={setPage} />
             </>
           )}
+        </section>
+      )}
+
+      {user?.account_type === AccountType.OWNER && (
+        <section className="rounded-xl border border-border-default bg-surface p-5 space-y-4">
+          <div>
+            <h2 className="text-sm font-semibold text-primary">
+              Canales de Notificación Externos (Slack / Microsoft Teams / Email)
+            </h2>
+            <p className="text-xs text-secondary">
+              Además de las notificaciones en tiempo real (SSE), reenvía alertas de asignaciones, menciones y Client Pulse a tus canales de equipo.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 text-xs">
+            <div>
+              <label className="block text-muted mb-1">Slack Incoming Webhook URL</label>
+              <input
+                type="url"
+                value={slackWebhook}
+                onChange={(e) => setSlackWebhook(e.target.value)}
+                placeholder="https://hooks.slack.com/services/..."
+                className="w-full rounded-lg border border-border-default bg-canvas px-3 py-2 text-primary"
+              />
+            </div>
+            <div>
+              <label className="block text-muted mb-1">Microsoft Teams Webhook URL</label>
+              <input
+                type="url"
+                value={teamsWebhook}
+                onChange={(e) => setTeamsWebhook(e.target.value)}
+                placeholder="https://outlook.office.com/webhook/..."
+                className="w-full rounded-lg border border-border-default bg-canvas px-3 py-2 text-primary"
+              />
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="inline-flex items-center gap-2 text-xs text-secondary">
+              <input
+                type="checkbox"
+                checked={smtpEnabled}
+                onChange={(e) => setSmtpEnabled(e.target.checked)}
+              />
+              Habilitar envío por correo (SMTP) cuando esté configurado en el servidor
+            </label>
+            <button
+              type="button"
+              disabled={savingChannels}
+              onClick={() => void handleSaveChannels()}
+              className="rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-accent-fg hover:opacity-90 disabled:opacity-50"
+            >
+              {savingChannels ? 'Guardando...' : 'Guardar Canales'}
+            </button>
+          </div>
         </section>
       )}
     </div>

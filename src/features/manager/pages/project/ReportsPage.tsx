@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -134,10 +136,42 @@ export function ReportsPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const { activeCompany, activeProject } = useManagerContext();
 
-  const [tab, setTab] = useState<'performance' | 'health' | 'audit'>('performance');
+  const [tab, setTab] = useState<'performance' | 'health' | 'agile' | 'audit'>('performance');
   const [sprintId, setSprintId] = useState('');
   const [rangePreset, setRangePreset] = useState<'all' | '7' | '30' | '90'>('30');
   const [exporting, setExporting] = useState(false);
+
+  const agileChartsQuery = useQuery({
+    queryKey: ['project-agile-charts', activeCompany?.id, projectId, sprintId],
+    enabled: Boolean(activeCompany && projectId && tab === 'agile'),
+    queryFn: async () => {
+      const { data } = await api.get<{
+        sprint: { id: string; name: string; status: string } | null;
+        burndown: { date: string; ideal: number; actual_remaining: number; completed: number }[];
+        velocity: { id: string; name: string; committed_points: number; completed_points: number; completed_items: number }[];
+        cfd: { date: string; new_count: number; active_count: number; done_count: number }[];
+      }>(`/api/companies/${activeCompany!.id}/projects/${projectId}/reports/agile-charts`, {
+        params: sprintId ? { sprint_id: sprintId } : {},
+      });
+      return data;
+    },
+  });
+
+  const handleOpenExecutivePdf = async () => {
+    if (!activeCompany || !projectId) return;
+    try {
+      const res = await api.get<string>(
+        `/api/companies/${activeCompany.id}/projects/${projectId}/reports/executive-pdf`,
+        { responseType: 'text' }
+      );
+      const blob = new Blob([res.data], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank', 'noopener,noreferrer');
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch {
+      toast.error('No se pudo generar el reporte ejecutivo PDF.');
+    }
+  };
 
   const [page, setPage] = useState(1);
   const defaultSummary = {
@@ -376,13 +410,22 @@ export function ReportsPage() {
         <span className="text-primary font-medium">Reportes</span>
       </nav>
 
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-primary">
-          Reportes y Analítica del Proyecto
-        </h1>
-        <p className="mt-1 text-sm text-secondary">
-          Rendimiento del equipo, salud del sprint, bloqueadores críticos y actividad inmutable.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-primary">
+            Reportes y Analítica del Proyecto
+          </h1>
+          <p className="mt-1 text-sm text-secondary">
+            Rendimiento del equipo, salud del sprint, gráficos ágiles (Velocity, CFD, Burndown/Burnup) y reporte ejecutivo PDF.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void handleOpenExecutivePdf()}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-xs font-semibold text-accent-fg hover:opacity-90"
+        >
+          <Download className="h-3.5 w-3.5" /> Reporte Ejecutivo PDF
+        </button>
       </div>
 
       {/* Tabs */}
@@ -410,6 +453,18 @@ export function ReportsPage() {
         >
           <Activity className="h-3.5 w-3.5" />
           <span>Salud del Proyecto</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('agile')}
+          className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-medium transition ${
+            tab === 'agile'
+              ? 'border-accent text-primary'
+              : 'border-transparent text-secondary hover:text-primary'
+          }`}
+        >
+          <BarChart3 className="h-3.5 w-3.5" />
+          <span>Gráficos Ágiles (Velocity / CFD)</span>
         </button>
         <button
           type="button"
@@ -760,6 +815,73 @@ export function ReportsPage() {
                   ))}
                 </ul>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === 'agile' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {/* Sprint Burndown & Burnup */}
+            <div className="rounded-xl border border-border-default bg-surface p-5">
+              <h3 className="text-sm font-semibold text-primary mb-1">
+                Burndown / Burnup {agileChartsQuery.data?.sprint ? `— ${agileChartsQuery.data.sprint.name}` : ''}
+              </h3>
+              <p className="text-xs text-muted mb-4">Ideal vs. Restante real vs. Completado acumulado</p>
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={agileChartsQuery.data?.burndown || []}>
+                    <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                    <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+                    <YAxis tick={{ fontSize: 10 }} />
+                    <Tooltip />
+                    <Legend />
+                    <Line type="monotone" dataKey="ideal" name="Ideal" stroke="#94a3b8" strokeDasharray="4 4" dot={false} />
+                    <Line type="monotone" dataKey="actual_remaining" name="Restante" stroke="#f97316" strokeWidth={2} />
+                    <Line type="monotone" dataKey="completed" name="Completado (Burnup)" stroke="#10b981" strokeWidth={2} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Historical Velocity */}
+            <div className="rounded-xl border border-border-default bg-surface p-5">
+              <h3 className="text-sm font-semibold text-primary mb-1">Velocity Histórico (Sprints)</h3>
+              <p className="text-xs text-muted mb-4">Puntos comprometidos vs. completados por Sprint</p>
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={agileChartsQuery.data?.velocity || []}>
+                    <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                    <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                    <YAxis tick={{ fontSize: 10 }} />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="committed_points" name="Comprometido" fill="#64748b" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="completed_points" name="Completado" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+
+          {/* Cumulative Flow Diagram (CFD) */}
+          <div className="rounded-xl border border-border-default bg-surface p-5">
+            <h3 className="text-sm font-semibold text-primary mb-1">Cumulative Flow Diagram (CFD — 14 días)</h3>
+            <p className="text-xs text-muted mb-4">Evolución acumulada de tareas Nuevas, Activas y Completadas</p>
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={agileChartsQuery.data?.cfd || []}>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                  <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+                  <YAxis tick={{ fontSize: 10 }} />
+                  <Tooltip />
+                  <Legend />
+                  <Area type="monotone" dataKey="done_count" stackId="1" name="Completadas" stroke="#10b981" fill="#10b981" fillOpacity={0.35} />
+                  <Area type="monotone" dataKey="active_count" stackId="1" name="En Progreso" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.35} />
+                  <Area type="monotone" dataKey="new_count" stackId="1" name="Nuevas / Backlog" stroke="#94a3b8" fill="#94a3b8" fillOpacity={0.3} />
+                </AreaChart>
+              </ResponsiveContainer>
             </div>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, CheckCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -38,8 +38,60 @@ export function NotificationBell({ companyId }: { companyId: string }) {
       );
       return data;
     },
-    refetchInterval: 30_000,
+    refetchInterval: 60_000,
   });
+
+  // Real-time SSE subscription (notifications + board_updated)
+  useEffect(() => {
+    if (!companyId) return;
+    const token = localStorage.getItem('pf_access_token');
+    if (!token) return;
+    const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+    const controller = new AbortController();
+
+    async function connectSse() {
+      try {
+        const res = await fetch(`${baseUrl}/api/companies/${companyId}/notifications/stream`, {
+          headers: { Authorization: `Bearer ${token}` },
+          credentials: 'include',
+          signal: controller.signal,
+        });
+        if (!res.ok || !res.body) return;
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        while (!controller.signal.aborted) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split('\n\n');
+          buffer = frames.pop() || '';
+          for (const frame of frames) {
+            const eventLine = frame.split('\n').find((l) => l.startsWith('event:'));
+            const dataLine = frame.split('\n').find((l) => l.startsWith('data:'));
+            const eventName = eventLine?.replace('event:', '').trim();
+            if (eventName === 'notification' && dataLine) {
+              try {
+                const payload = JSON.parse(dataLine.replace('data:', '').trim());
+                if (payload?.title) toast.info(payload.title);
+              } catch {
+                // ignore malformed json
+              }
+              void queryClient.invalidateQueries({ queryKey });
+            } else if (eventName === 'board_updated') {
+              void queryClient.invalidateQueries({ queryKey: ['work-items'] });
+              void queryClient.invalidateQueries({ queryKey: ['kanban'] });
+            }
+          }
+        }
+      } catch {
+        // silent reconnect on next render / fallback to polling
+      }
+    }
+
+    void connectSse();
+    return () => controller.abort();
+  }, [companyId, queryClient]);
   const rows = notifications.data?.data ?? [];
   const unreadCount = notifications.data?.unread_count ?? 0;
 

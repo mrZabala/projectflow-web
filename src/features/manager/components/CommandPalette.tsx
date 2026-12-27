@@ -36,6 +36,7 @@ interface SearchResults {
   work_items: SearchResult[];
   wiki_pages: SearchResult[];
   pull_requests: SearchResult[];
+  documents?: SearchResult[];
   employees: SearchResult[];
 }
 
@@ -60,6 +61,7 @@ const EMPTY_RESULTS: SearchResults = {
   work_items: [],
   wiki_pages: [],
   pull_requests: [],
+  documents: [],
   employees: [],
 };
 
@@ -265,6 +267,13 @@ export function CommandPalette({
         detail: `${result.project_name || 'Proyecto'} · Wiki`,
         icon: Ticket,
         action: () => go(`/manager/projects/${result.project_id}/wiki`),
+      })),
+      ...(results.documents || []).map((result) => ({
+        id: `doc-${result.id}`,
+        label: result.title || 'Documento',
+        detail: `${result.project_name || 'Proyecto'} · Documento`,
+        icon: ArrowUpRight,
+        action: () => go(`/manager/projects/${result.project_id}/documents`),
       })),
       ...results.pull_requests.map((result) => ({
         id: `pr-${result.id}`,
